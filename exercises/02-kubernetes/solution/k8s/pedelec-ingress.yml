@@ -1,0 +1,49 @@
+# Pedelec ingress — fan-out to the three microservices
+#
+# IMPORTANT: change the `host:` value below to a hostname you control on your
+# cluster (e.g. <your-namespace>.pedelec.stud.k8s.aet.cit.tum.de). See
+# docs/cluster-access.md for the hostname pattern used in this workshop.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pedelec-ingress
+  namespace: my-namespace
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+spec:
+  tls:
+    - hosts:
+        - pedelec.stud.k8s.aet.cit.tum.de
+      secretName: reservation-tls
+  rules:
+    - host: pedelec.stud.k8s.aet.cit.tum.de # CHANGE ME
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/pedelec"
+            backend:
+              service:
+                name: pedelec-reservation-service
+                port:
+                  number: 80
+          - pathType: Prefix
+            path: "/reservation"
+            backend:
+              service:
+                name: pedelec-reservation-service
+                port:
+                  number: 80
+          - pathType: Prefix
+            path: "/locations"
+            backend:
+              service:
+                name: pedelec-location-service
+                port:
+                  number: 80
+          - pathType: Prefix
+            path: "/damage"
+            backend:
+              service:
+                name: pedelec-damage-service
+                port:
+                  number: 80
